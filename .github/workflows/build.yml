@@ -1,0 +1,43 @@
+name: Build BizManager UG APK
+
+on:
+workflow_dispatch:
+push:
+branches:
+- main
+
+jobs:
+build:
+runs-on: ubuntu-22.04
+
+steps:
+  - name: Get source code
+    uses: actions/checkout@v4
+
+  - name: Install dependencies
+    run: |
+      sudo apt update
+      sudo apt install -y \
+        python3-pip \
+        git zip unzip \
+        openjdk-17-jdk \
+        autoconf libtool pkg-config \
+        zlib1g-dev libncurses5-dev \
+        libncursesw5-dev libtinfo6 \
+        cmake libffi-dev libssl-dev
+
+  - name: Install Buildozer
+    run: |
+      python3 -m pip install --user --upgrade pip
+      python3 -m pip install --user buildozer cython
+
+  - name: Build Android APK
+    run: |
+      export PATH=$PATH:$HOME/.local/bin
+      buildozer -v android debug
+
+  - name: Save APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: BizManager-UG-APK
+      path: bin/*.apk
